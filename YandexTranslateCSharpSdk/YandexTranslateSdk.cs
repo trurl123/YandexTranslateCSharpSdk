@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace YandexTranslateCSharpSdk
@@ -148,21 +149,9 @@ namespace YandexTranslateCSharpSdk
             {
                 throw new YandexTranslateException("Empty API Key");
             }
-            var languageCodes = new List<string>();
-            var languages = new Dictionary<string, string>();
-            languageCodes = await languagesManager.GetLanguagesJsonAsync();
-            foreach(var code in languageCodes)
-            {
-                if (supportedLanguages.ContainsKey(code))
-                {
-                    languages.Add(code, supportedLanguages[code]);
-                }
-                else
-                {
-                    languages.Add(code, "");
-                }
-            }
-            return languages;
+
+            var languageCodes = await languagesManager.GetLanguagesJsonAsync();
+            return languageCodes.ToDictionary(code => code, code => supportedLanguages.GetValueOrDefault(code, ""));
         }
 
         /// <summary>

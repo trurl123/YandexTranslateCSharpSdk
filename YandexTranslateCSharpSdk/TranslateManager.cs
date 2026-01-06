@@ -10,21 +10,21 @@ namespace YandexTranslateCSharpSdk
 {
     internal class TranslateRequest
     {
-        public string SourceLanguageCode { get; set; }
-        public string TargetLanguageCode { get; set; }
+        public required string SourceLanguageCode { get; set; }
+        public required string TargetLanguageCode { get; set; }
         public string Format { get; set; } = "PLAIN_TEXT";
-        public string[] Texts { get; set; }
+        public required string[] Texts { get; set; }
     }
 
     internal class TranslateResponse
     {
-        public TranslateResult[] Translations { get; set; }
+        public required TranslateResult[] Translations { get; set; }
     }
 
     internal class TranslateResult
     {
-        public string Text { get; set; }
-        public string DetectedLanguageCode { get; set; }
+        public required string Text { get; set; }
+        public required string DetectedLanguageCode { get; set; }
     }
     /// <summary>
     /// Wrapper for Translate a text methods
