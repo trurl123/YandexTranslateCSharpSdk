@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace YandexTranslateCSharpSdk
@@ -10,8 +11,8 @@ namespace YandexTranslateCSharpSdk
     /// </summary>
     public class YandexTranslateSdk
     {
-        private readonly DetectLanguageManager detectManager = new();
-        private readonly LanguagesManager languagesManager = new();
+        private readonly DetectLanguageManager detectManager;
+        private readonly LanguagesManager languagesManager;
         private readonly TranslateManager translateManager;
 
         private readonly Dictionary<string, string> supportedLanguages = 
@@ -121,6 +122,8 @@ namespace YandexTranslateCSharpSdk
                 throw new ArgumentNullException(nameof(apiKey));
             }
             translateManager = new(apiKey);
+            languagesManager = new(apiKey);
+            detectManager = new(apiKey);
             this.apiKey = apiKey;
         }
 
@@ -134,7 +137,6 @@ namespace YandexTranslateCSharpSdk
         /// </summary>
         public async Task<string> DetectLanguageAsync(string text)
         {
-            detectManager.ApiKey = apiKey;
             return await detectManager.DetectLanguageJsonAsync(text);
         }
 
@@ -147,22 +149,9 @@ namespace YandexTranslateCSharpSdk
             {
                 throw new YandexTranslateException("Empty API Key");
             }
-            languagesManager.ApiKey = apiKey;
-            var languageCodes = new List<string>();
-            var languages = new Dictionary<string, string>();
-            languageCodes = await languagesManager.GetLanguagesJsonAsync();
-            foreach(var code in languageCodes)
-            {
-                if (supportedLanguages.ContainsKey(code))
-                {
-                    languages.Add(code, supportedLanguages[code]);
-                }
-                else
-                {
-                    languages.Add(code, "");
-                }
-            }
-            return languages;
+
+            var languageCodes = await languagesManager.GetLanguagesJsonAsync();
+            return languageCodes.ToDictionary(code => code, code => supportedLanguages.GetValueOrDefault(code, ""));
         }
 
         /// <summary>

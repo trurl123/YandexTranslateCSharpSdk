@@ -8,47 +8,40 @@ using System.Threading.Tasks;
 
 namespace YandexTranslateCSharpSdk
 {
-    class TranslateRequest
+    internal class TranslateRequest
     {
-        public string SourceLanguageCode { get; set; }
-        public string TargetLanguageCode { get; set; }
+        public required string SourceLanguageCode { get; set; }
+        public required string TargetLanguageCode { get; set; }
         public string Format { get; set; } = "PLAIN_TEXT";
-        public string[] Texts { get; set; }
+        public required string[] Texts { get; set; }
     }
 
-    class TranslateResponse
+    internal class TranslateResponse
     {
-        public TranslateResult[] Translations { get; set; }
+        public required TranslateResult[] Translations { get; set; }
     }
 
-    class TranslateResult
+    internal class TranslateResult
     {
-        public string Text { get; set; }
-        public string DetectedLanguageCode { get; set; }
+        public required string Text { get; set; }
+        public required string DetectedLanguageCode { get; set; }
     }
     /// <summary>
     /// Wrapper for Translate a text methods
     /// https://tech.yandex.com/translate/doc/dg/reference/translate-docpage/
     /// </summary>
-    internal class TranslateManager
+    internal class TranslateManager(string apiKey)
     {
         private readonly JsonSerializerOptions jsonSerializerOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-        private readonly string apiKey;
-        
-        public TranslateManager(string apiKey)
-        {
-            this.apiKey = apiKey;
-        }
-
 
         internal async Task<string[]> TranslateTextJsonAsync(string[] texts, string source, string target)
         {
             var response = await PostDataAsync(texts, source, target,
              "https://translate.api.cloud.yandex.net/translate/v2/translate", "application/json");
-            return response.Translations.Select(x => x.Text).ToArray();
+            return response!.Translations.Select(x => x.Text).ToArray();
         }
 
-        private async Task<TranslateResponse> PostDataAsync(string[] texts, string source, string target, string url, string mediaType)
+        private async Task<TranslateResponse?> PostDataAsync(string[] texts, string source, string target, string url, string mediaType)
         {
             using var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
